@@ -33,3 +33,23 @@ class TrainingLog(Base):
     logged_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class ProfileOwnership(Base):
+    __tablename__ = "profile_ownerships"
+
+    profile_id: Mapped[int] = mapped_column(
+        Integer, primary_key=True, nullable=False
+    )
+    user_id: Mapped[int] = mapped_column(Integer, primary_key=True, nullable=False)

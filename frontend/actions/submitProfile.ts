@@ -6,7 +6,10 @@ type SubmitResult =
   | { success: true; id: number }
   | { success: false; error: string }
 
-export async function submitProfile(data: ProfileFormValues): Promise<SubmitResult> {
+export async function submitProfile(
+  data: ProfileFormValues,
+  accessToken: string,
+): Promise<SubmitResult> {
   const parsed = profileSchema.safeParse(data)
   if (!parsed.success) {
     return { success: false, error: "入力内容が正しくありません" }
@@ -18,7 +21,10 @@ export async function submitProfile(data: ProfileFormValues): Promise<SubmitResu
   try {
     res = await fetch(`${baseUrl}/api/v1/profiles`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
       body: JSON.stringify(parsed.data),
     })
   } catch {

@@ -49,7 +49,13 @@ export default function ProfileForm() {
 
     setErrors({})
     setSubmitting(true)
-    const result = await submitProfile(parsed.data)
+    const accessToken = window.localStorage.getItem("peak_haunt_access_token")
+    if (!accessToken) {
+      setSubmitting(false)
+      setServerError("ログインが必要です")
+      return
+    }
+    const result = await submitProfile(parsed.data, accessToken)
     setSubmitting(false)
 
     if (result.success) {
