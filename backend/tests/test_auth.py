@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from main import app
 import app.api.routes.auth as auth_module
+import app.api.routes.chat as chat_module
 from app.api.routes.auth import (
     create_access_token,
     decode_access_token,
@@ -219,3 +220,196 @@ async def test_training_log_rejects_unowned_profile(
     )
 
     assert response.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_profile_crud_and_ownership(client, db_session_factory) -> None:
+    register = await client.post(
+        "/api/v1/auth/register",
+        json={"email": "profile@example.com", "password": "secure-password"},
+    )
+    token = register.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    create = await client.post(
+        "/api/v1/profiles",
+        headers=headers,
+        json={
+            "name": "テスト太郎",
+            "gender": "male",
+            "age": 30,
+            "height": 175,
+            "weight": 70,
+        },
+    )
+    assert create.status_code == 201
+    profile_id = create.json()["id"]
+
+    listing = await client.get("/api/v1/profiles", headers=headers)
+    assert listing.status_code == 200
+    assert len(listing.json()) == 1
+
+    update = await client.put(
+        f"/api/v1/profiles/{profile_id}",
+        headers=headers,
+        json={"weight": 68},
+    )
+    assert update.status_code == 200
+    assert update.json()["weight"] == 68
+
+    delete = await client.delete(
+        f"/api/v1/profiles/{profile_id}",
+        headers=headers,
+    )
+    assert delete.status_code == 204
+
+    missing = await client.get(
+        f"/api/v1/profiles/{profile_id}",
+        headers=headers,
+    )
+    assert missing.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_training_log_update_delete_and_cross_user_access(
+    client,
+) -> None:
+    owner_register = await client.post(
+        "/api/v1/auth/register",
+        json={"email": "training-owner@example.com", "password": "secure-password"},
+    )
+    owner_token = owner_register.json()["access_token"]
+    owner_headers = {"Authorization": f"Bearer {owner_token}"}
+
+    profile = await client.post(
+        "/api/v1/profiles",
+        headers=owner_headers,
+        json={
+            "name": "記録",
+            "gender": "other",
+            "age": 25,
+            "height": 170,
+            "weight": 60,
+        },
+    )
+    profile_id = profile.json()["id"]
+
+    created = await client.post(
+        "/api/v1/training-logs",
+        headers=owner_headers,
+        json={
+            "profile_id": profile_id,
+            "exercise": "ベンチプレス",
+            "sets": 3,
+            "reps": 10,
+            "weight_kg": 60,
+        },
+    )
+    assert created.status_code == 201
+    log_id = created.json()["id"]
+
+    updated = await client.put(
+        f"/api/v1/training-logs/{log_id}",
+        headers=owner_headers,
+        json={"weight_kg": 62.5, "memo": "調整"},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["weight_kg"] == 62.5
+
+    other_register = await client.post(
+        "/api/v1/auth/register",
+        json={"email": "training-other@example.com", "password": "secure-password"},
+    )
+    other_headers = {
+        "Authorization": f"Bearer {other_register.json()['access_token']}"
+    }
+    forbidden = await client.put(
+        f"/api/v1/training-logs/{log_id}",
+        headers=other_headers,
+        json={"weight_kg": 100},
+    )
+    assert forbidden.status_code == 403
+
+    deleted = await client.delete(
+        f"/api/v1/training-logs/{log_id}",
+        headers=owner_headers,
+    )
+    assert deleted.status_code == 204
+
+
+@pytest.mark.asyncio
+async def test_recommend_requires_profile_ownership(client) -> None:
+    register = await client.post(
+        "/api/v1/auth/register",
+        json={"email": "recommend@example.com", "password": "secure-password"},
+    )
+    headers = {
+        "Authorization": f"Bearer {register.json()['access_token']}"
+    }
+
+    response = await client.post(
+        "/api/v1/recommend",
+        headers=headers,
+        json={"profile_id": 999999},
+    )
+    assert response.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_recommend_success_saves_history(client, monkeypatch) -> None:
+    register = await client.post(
+        "/api/v1/auth/register",
+        json={"email": "recommend-success@example.com", "password": "secure-password"},
+    )
+    headers = {
+        "Authorization": f"Bearer {register.json()['access_token']}"
+    }
+
+    profile = await client.post(
+        "/api/v1/profiles",
+        headers=headers,
+        json={
+            "name": "推奨テスト",
+            "gender": "other",
+            "age": 30,
+            "height": 170,
+            "weight": 65,
+        },
+    )
+    profile_id = profile.json()["id"]
+
+    training = await client.post(
+        "/api/v1/training-logs",
+        headers=headers,
+        json={
+            "profile_id": profile_id,
+            "exercise": "スクワット",
+            "sets": 3,
+            "reps": 8,
+            "weight_kg": 80,
+        },
+    )
+    assert training.status_code == 201
+
+    class MockProvider:
+        model = "test-model"
+
+        async def generate(self, prompt: str) -> str:
+            return "次回は重量を少し上げて、セット間を十分に休みましょう。"
+
+    monkeypatch.setattr(chat_module, "get_llm_provider", lambda: MockProvider())
+
+    recommend = await client.post(
+        "/api/v1/recommend",
+        headers=headers,
+        json={"profile_id": profile_id},
+    )
+    assert recommend.status_code == 200
+    assert "次回" in recommend.json()["recommendation"]
+
+    history = await client.get(
+        f"/api/v1/recommendations/{profile_id}",
+        headers=headers,
+    )
+    assert history.status_code == 200
+    assert len(history.json()) == 1

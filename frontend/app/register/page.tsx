@@ -1,9 +1,9 @@
 "use client"
 
-import { FormEvent, useState } from "react"
+import { FormEvent, useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { getApiBaseUrl, saveAccessToken } from "@/lib/auth"
+import { isAccessTokenValid, getApiBaseUrl, saveAccessToken } from "@/lib/auth"
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -11,6 +11,10 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (isAccessTokenValid()) router.replace("/profile")
+  }, [router])
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
