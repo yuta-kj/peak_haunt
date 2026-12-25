@@ -18,5 +18,5 @@ COPY . .
 # ポート 8000 を公開
 EXPOSE 8000
 
-# アプリケーションを起動
-CMD ["poetry", "run", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# マイグレーションを適用してアプリケーションを起動
+CMD ["sh", "-c", "poetry run alembic upgrade head && poetry run uvicorn main:app --host 0.0.0.0 --port 8000"]

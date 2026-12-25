@@ -17,8 +17,8 @@ async def create_profile(
 ) -> ProfileResponse:
     profile = Profile(**data.model_dump())
     db.add(profile)
-    await db.commit()
-    await db.refresh(profile)
+    await db.flush()
     db.add(ProfileOwnership(profile_id=profile.id, user_id=current_user.id))
     await db.commit()
+    await db.refresh(profile)
     return profile

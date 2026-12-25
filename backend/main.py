@@ -1,21 +1,8 @@
-from contextlib import asynccontextmanager
-from typing import AsyncGenerator
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import auth, chat, files, profile, tasks
-from app.db.database import Base, engine
-
-
-@asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    yield
-
-
-app = FastAPI(title="Peak Haunt API", lifespan=lifespan)
+app = FastAPI(title="Peak Haunt API")
 
 app.add_middleware(
     CORSMiddleware,

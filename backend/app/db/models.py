@@ -1,7 +1,7 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, Float, Integer, String, Text, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.database import Base
 
@@ -18,13 +18,26 @@ class Profile(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+    training_logs: Mapped[list["TrainingLog"]] = relationship(
+        back_populates="profile",
+        cascade="all, delete-orphan",
+    )
+    ownerships: Mapped[list["ProfileOwnership"]] = relationship(
+        back_populates="profile",
+        cascade="all, delete-orphan",
+    )
 
 
 class TrainingLog(Base):
     __tablename__ = "training_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    profile_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    profile_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
     exercise: Mapped[str] = mapped_column(String(100), nullable=False)
     sets: Mapped[int] = mapped_column(Integer, nullable=False)
     reps: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -33,6 +46,7 @@ class TrainingLog(Base):
     logged_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+    profile: Mapped["Profile"] = relationship(back_populates="training_logs")
 
 
 class User(Base):
@@ -44,12 +58,27 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+    ownerships: Mapped[list["ProfileOwnership"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
 
 
 class ProfileOwnership(Base):
     __tablename__ = "profile_ownerships"
 
     profile_id: Mapped[int] = mapped_column(
-        Integer, primary_key=True, nullable=False
+        Integer,
+        ForeignKey("profiles.id", ondelete="CASCADE"),
+        primary_key=True,
+        nullable=False,
     )
-    user_id: Mapped[int] = mapped_column(Integer, primary_key=True, nullable=False)
+    user_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True,
+        nullable=False,
+        index=True,
+    )
+    profile: Mapped["Profile"] = relationship(back_populates="ownerships")
+    user: Mapped["User"] = relationship(back_populates="ownerships")
