@@ -35,6 +35,10 @@ function TrainingManager() {
   const [weight, setWeight] = useState("")
   const [memo, setMemo] = useState("")
   const [error, setError] = useState("")
+  const [csvFile, setCsvFile] = useState<File | null>(null)
+  const [csvInputVersion, setCsvInputVersion] = useState(0)
+  const [csvMessage, setCsvMessage] = useState("")
+  const [importing, setImporting] = useState(false)
   const [loading, setLoading] = useState(false)
 
   const headers = () => ({
@@ -149,13 +153,48 @@ function TrainingManager() {
     await loadLogs(profileId)
   }
 
+  const handleImport = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!csvFile || !profileId) return
+
+    setError("")
+    setCsvMessage("")
+    setImporting(true)
+    const formData = new FormData()
+    formData.append("profile_id", profileId)
+    formData.append("file", csvFile)
+
+    try {
+      const response = await authenticatedFetch(
+        `${getApiBaseUrl()}/api/v1/training-logs/import`,
+        {
+          method: "POST",
+          body: formData,
+        },
+      )
+      const body = await response.json()
+      if (!response.ok) {
+        throw new Error(typeof body.detail === "string" ? body.detail : "CSVの取り込みに失敗しました")
+      }
+      setCsvMessage(`${body.imported}件のトレーニング記録を取り込みました`)
+      setCsvFile(null)
+      setCsvInputVersion((version) => version + 1)
+      await loadLogs(profileId)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "CSVの取り込みに失敗しました")
+    } finally {
+      setImporting(false)
+    }
+  }
+
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <div className="grid gap-8 md:grid-cols-[1fr_2fr]">
-        <form onSubmit={handleSubmit} className="h-fit rounded-xl bg-white p-6 shadow-md">
-          <h1 className="mb-5 text-xl font-bold">{editing ? "記録を編集" : "記録を登録"}</h1>
-          {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-          <div className="space-y-4">
+        <div className="space-y-6">
+          <form onSubmit={handleSubmit} className="h-fit rounded-xl bg-white p-6 shadow-md">
+            <h1 className="mb-5 text-xl font-bold">{editing ? "記録を編集" : "記録を登録"}</h1>
+            {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+            <div className="space-y-4">
             <label className="block text-sm">
               プロフィール
               <select disabled={Boolean(editing)} value={profileId} onChange={(event) => setProfileId(event.target.value)} className="mt-1 w-full rounded border px-3 py-2">
@@ -192,8 +231,41 @@ function TrainingManager() {
             {editing && (
               <button type="button" onClick={resetForm} className="w-full text-sm text-gray-600 underline">キャンセル</button>
             )}
-          </div>
-        </form>
+            </div>
+          </form>
+
+          <form onSubmit={handleImport} className="rounded-xl bg-white p-6 shadow-md">
+            <h2 className="text-lg font-bold">CSVから取り込む</h2>
+            <p className="mt-2 text-sm text-gray-600">
+              選択中のプロフィールへ記録を一括登録します。1行でも不正がある場合は、すべて取り込みません。
+            </p>
+            <p className="mt-3 break-all rounded bg-gray-50 p-3 font-mono text-xs text-gray-700">
+              exercise,sets,reps,weight_kg,memo
+            </p>
+            <label className="mt-4 block text-sm">
+              CSVファイル
+              <input
+                key={csvInputVersion}
+                required
+                type="file"
+                accept=".csv,text/csv"
+                onChange={(event) => setCsvFile(event.target.files?.[0] ?? null)}
+                className="mt-1 block w-full text-sm"
+              />
+            </label>
+            <p className="mt-2 text-xs text-gray-500">
+              UTF-8、2MB以下、1000件以内。記録日時は取り込み日時になります。
+            </p>
+            {csvMessage && <p className="mt-3 rounded bg-green-50 p-3 text-sm text-green-700">{csvMessage}</p>}
+            <button
+              type="submit"
+              disabled={importing || !csvFile || !profileId}
+              className="mt-4 w-full rounded bg-green-600 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {importing ? "取り込み中..." : "CSVを取り込む"}
+            </button>
+          </form>
+        </div>
 
         <section>
           <h1 className="mb-4 text-xl font-bold">トレーニング記録</h1>

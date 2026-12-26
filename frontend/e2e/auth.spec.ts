@@ -165,6 +165,28 @@ test("logs in and creates a training record", async ({ page }) => {
       return
     }
 
+    if (url.endsWith("/training-logs/import") && request.method() === "POST") {
+      trainingLogs = [
+        {
+          id: 2,
+          profile_id: 1,
+          exercise: "デッドリフト",
+          sets: 4,
+          reps: 5,
+          weight_kg: 100,
+          memo: null,
+          logged_at: "2026-12-26T00:01:00Z",
+        },
+        ...trainingLogs,
+      ]
+      await route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({ imported: 1, logs: [trainingLogs[0]] }),
+      })
+      return
+    }
+
     await route.fulfill({ status: 404, contentType: "application/json", body: "{}" })
   })
 
@@ -182,6 +204,16 @@ test("logs in and creates a training record", async ({ page }) => {
   await page.getByRole("button", { name: "記録する" }).click()
 
   await expect(page.getByText("スクワット")).toBeVisible()
+
+  await page.getByLabel("CSVファイル").setInputFiles({
+    name: "training.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("exercise,sets,reps,weight_kg,memo\nデッドリフト,4,5,100,\n"),
+  })
+  await page.getByRole("button", { name: "CSVを取り込む" }).click()
+
+  await expect(page.getByText("1件のトレーニング記録を取り込みました")).toBeVisible()
+  await expect(page.getByText("デッドリフト")).toBeVisible()
 })
 
 test("logs out from the navigation", async ({ page }) => {

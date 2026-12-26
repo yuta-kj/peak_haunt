@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 import httpx
 import pytest
 import pytest_asyncio
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from main import app
@@ -18,7 +19,7 @@ from app.api.routes.auth import (
     verify_password,
 )
 from app.db.database import Base, get_db
-from app.db.models import Profile, ProfileOwnership, User
+from app.db.models import Profile, ProfileOwnership, TrainingLog, User
 
 
 @pytest_asyncio.fixture
@@ -337,6 +338,100 @@ async def test_training_log_update_delete_and_cross_user_access(
         headers=owner_headers,
     )
     assert deleted.status_code == 204
+
+
+@pytest.mark.asyncio
+async def test_training_log_csv_import(client) -> None:
+    register = await client.post(
+        "/api/v1/auth/register",
+        json={"email": "csv-import@example.com", "password": "secure-password"},
+    )
+    headers = {"Authorization": f"Bearer {register.json()['access_token']}"}
+    profile = await client.post(
+        "/api/v1/profiles",
+        headers=headers,
+        json={
+            "name": "CSV太郎",
+            "gender": "other",
+            "age": 30,
+            "height": 175,
+            "weight": 70,
+        },
+    )
+
+    response = await client.post(
+        "/api/v1/training-logs/import",
+        headers=headers,
+        data={"profile_id": str(profile.json()["id"])},
+        files={
+            "file": (
+                "training.csv",
+                (
+                    "exercise,sets,reps,weight_kg,memo\n"
+                    "スクワット,3,8,80,フォーム重視\n"
+                    'ベンチプレス,4,10,60,"胸を大きく動かす"\n'
+                ),
+                "text/csv",
+            )
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["imported"] == 2
+    listing = await client.get(
+        f"/api/v1/training-logs/{profile.json()['id']}",
+        headers=headers,
+    )
+    assert {item["exercise"] for item in listing.json()} == {
+        "ベンチプレス",
+        "スクワット",
+    }
+
+
+@pytest.mark.asyncio
+async def test_training_log_csv_import_is_atomic(
+    client,
+    db_session_factory,
+) -> None:
+    register = await client.post(
+        "/api/v1/auth/register",
+        json={"email": "csv-atomic@example.com", "password": "secure-password"},
+    )
+    headers = {"Authorization": f"Bearer {register.json()['access_token']}"}
+    profile = await client.post(
+        "/api/v1/profiles",
+        headers=headers,
+        json={
+            "name": "原子性",
+            "gender": "other",
+            "age": 30,
+            "height": 170,
+            "weight": 60,
+        },
+    )
+
+    response = await client.post(
+        "/api/v1/training-logs/import",
+        headers=headers,
+        data={"profile_id": str(profile.json()["id"])},
+        files={
+            "file": (
+                "invalid.csv",
+                (
+                    "exercise,sets,reps,weight_kg,memo\n"
+                    "スクワット,3,8,80,\n"
+                    "デッドリフト,0,5,100,\n"
+                ),
+                "text/csv",
+            )
+        },
+    )
+
+    assert response.status_code == 422
+    assert "3行目" in response.json()["detail"]
+    async with db_session_factory() as session:
+        result = await session.execute(select(TrainingLog))
+        assert list(result.scalars().all()) == []
 
 
 @pytest.mark.asyncio

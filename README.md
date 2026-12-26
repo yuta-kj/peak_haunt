@@ -33,18 +33,109 @@
 
 ## ローカル起動
 
+### 1. 必要環境
+
+- Docker Desktop（Docker Compose を利用できる状態）
+- Ollama（ローカルホストで起動）
+- Git
+
+推薦機能で Ollama を利用するため、Ollama を起動し、既定モデルを取得します。
+
+```bash
+ollama serve
+ollama pull phi3:3.8b
+```
+
+Ollama が起動済みであれば、`ollama serve` は省略できます。別のモデルを使う場合は、`.env` の `OLLAMA_MODEL` を変更してください。
+
+### 2. 環境変数を準備
+
+リポジトリのルートでサンプルファイルをコピーします。
+
 ```bash
 cp .env.example .env
+```
+
+既定では、次の公開ポートを使用します。
+
+| サービス | ホスト側のURL / ポート |
+| --- | --- |
+| Frontend | http://localhost:3001 |
+| Backend / Swagger UI | http://localhost:8001 / http://localhost:8001/docs |
+| PostgreSQL | localhost:5433 |
+| Ollama | http://localhost:11434 |
+
+ポートを変更する場合は `.env` の `FRONTEND_PORT`、`API_PORT`、`POSTGRES_PORT` を変更します。`FRONTEND_PORT` を変更する場合は、`CORS_ORIGINS` に変更後のオリジンも含めてください。
+
+### 3. 起動
+
+初回は、イメージをビルドして起動します。
+
+```bash
 docker compose up --build
 ```
 
-起動後:
+ローカル開発構成では、FrontendはNext.jsの開発モード、BackendはUvicornのリロードモードで起動します。ソースコードを保存すると、コンテナへ反映され、自動的に画面の更新またはAPIの再起動が行われます。コード変更時にComposeを再起動する必要はありません。
+
+バックグラウンドで起動する場合は `-d` を付けます。
+
+```bash
+docker compose up --build -d
+```
+
+依存関係（`frontend/package.json` または `backend/pyproject.toml`）を変更した場合のみ、イメージを再ビルドします。
+
+```bash
+docker compose up --build -d
+```
+
+### 4. 起動確認
+
+```bash
+curl http://localhost:8001/api/v1/health
+docker compose ps
+```
+
+起動後の各画面:
 
 - Frontend: http://localhost:3001
 - Backend: http://localhost:8001
+- Swagger UI: http://localhost:8001/docs
 - Health API: http://localhost:8001/api/v1/health
 
-公開ポートは `FRONTEND_PORT`、`API_PORT`、`POSTGRES_PORT` で変更できます。`CORS_ORIGINS`、OpenAI、埋め込み、RAG、レート制限の設定はDocker Compose経由でAPIへ渡されます。
+バックグラウンド起動時のログは次のコマンドで確認できます。
+
+```bash
+docker compose logs -f
+```
+
+### 5. 停止
+
+コンテナを停止します。PostgreSQL のデータは保持されます。
+
+```bash
+docker compose down
+```
+
+PostgreSQL のデータも含めて初期化する場合は、次を実行します。
+
+```bash
+docker compose down -v
+```
+
+`CORS_ORIGINS`、OpenAI、埋め込み、RAG、レート制限の設定は Docker Compose 経由で API コンテナへ渡されます。Compose は Ollama コンテナを起動せず、ローカルホスト上の Ollama に接続します。
+
+### トレーニング記録のCSV取り込み
+
+トレーニング画面から、選択中のプロフィールへCSVを一括登録できます。CSVはUTF-8、2MB以下、1000件以内とし、次のヘッダーをこの順序で指定してください。
+
+```csv
+exercise,sets,reps,weight_kg,memo
+スクワット,3,8,80,フォーム重視
+ベンチプレス,4,10,60,"胸を大きく動かす"
+```
+
+`sets` と `reps` は1以上、`weight_kg` は0以上です。1行でも不正がある場合、ファイル全体を登録せず行番号付きのエラーを表示します。記録日時は取り込み日時になります。
 
 ## 補足
 

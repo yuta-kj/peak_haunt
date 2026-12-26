@@ -25,3 +25,8 @@ class TrainingLogUpdate(BaseModel):
     reps: int | None = Field(None, ge=1)
     weight_kg: float | None = Field(None, ge=0)
     memo: str | None = None
+
+
+class TrainingLogImportResponse(BaseModel):
+    imported: int
+    logs: list[TrainingLogResponse]

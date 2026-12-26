@@ -13,6 +13,14 @@ cp .env.example .env
 docker compose up --build
 ```
 
+ローカル開発では、FrontendはNext.js開発モード、BackendはUvicornリロードモードで動作します。`frontend/` または `backend/` 配下のコードを保存すると、コンテナ内へ自動反映されます。
+
+依存関係を変更した場合のみ、再ビルドしてください。
+
+```bash
+docker compose up --build -d
+```
+
 ローカル公開ポートは必要に応じて変更できます。
 
 ```bash
