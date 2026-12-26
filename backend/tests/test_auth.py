@@ -23,6 +23,7 @@ from app.db.models import Profile, ProfileOwnership, User
 
 @pytest_asyncio.fixture
 async def db_session_factory():
+    auth_module._rate_limit_entries.clear()
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
@@ -38,6 +39,7 @@ async def db_session_factory():
         yield session_factory
     finally:
         app.dependency_overrides.clear()
+        auth_module._rate_limit_entries.clear()
         await engine.dispose()
 
 
@@ -413,3 +415,103 @@ async def test_recommend_success_saves_history(client, monkeypatch) -> None:
     )
     assert history.status_code == 200
     assert len(history.json()) == 1
+
+
+@pytest.mark.asyncio
+async def test_password_change_reset_and_account_delete(client) -> None:
+    register = await client.post(
+        "/api/v1/auth/register",
+        json={"email": "account@example.com", "password": "secure-password"},
+    )
+    assert register.status_code == 201
+    headers = {"Authorization": f"Bearer {register.json()['access_token']}"}
+
+    changed = await client.put(
+        "/api/v1/auth/password",
+        headers=headers,
+        json={
+            "current_password": "secure-password",
+            "new_password": "new-secure-password",
+        },
+    )
+    assert changed.status_code == 200
+
+    wrong_login = await client.post(
+        "/api/v1/auth/login",
+        json={"email": "account@example.com", "password": "secure-password"},
+    )
+    assert wrong_login.status_code == 401
+
+    reset_request = await client.post(
+        "/api/v1/auth/password/reset/request",
+        json={"email": "account@example.com"},
+    )
+    assert reset_request.status_code == 200
+    reset_token = reset_request.json().get("reset_token")
+    assert reset_token
+
+    reset_confirm = await client.post(
+        "/api/v1/auth/password/reset/confirm",
+        json={
+            "token": reset_token,
+            "new_password": "reset-secure-password",
+        },
+    )
+    assert reset_confirm.status_code == 200
+
+    deleted = await client.delete("/api/v1/auth/me", headers=headers)
+    assert deleted.status_code == 204
+
+
+@pytest.mark.asyncio
+async def test_auth_rate_limit(client) -> None:
+    auth_module.RATE_LIMIT_REQUESTS = 2
+    try:
+        for _ in range(2):
+            response = await client.post(
+                "/api/v1/auth/login",
+                json={"email": "limit@example.com", "password": "wrong-password"},
+            )
+            assert response.status_code == 401
+
+        limited = await client.post(
+            "/api/v1/auth/login",
+            json={"email": "limit@example.com", "password": "wrong-password"},
+        )
+        assert limited.status_code == 429
+    finally:
+        auth_module.RATE_LIMIT_REQUESTS = 10
+
+
+@pytest.mark.asyncio
+async def test_invalid_email_is_rejected(client) -> None:
+    response = await client.post(
+        "/api/v1/auth/register",
+        json={"email": "invalid-email", "password": "secure-password"},
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_login_sets_auth_cookies_and_refresh_rotates(client) -> None:
+    register = await client.post(
+        "/api/v1/auth/register",
+        json={"email": "cookie@example.com", "password": "secure-password"},
+    )
+    assert register.status_code == 201
+    assert "access_token" in client.cookies
+    assert "refresh_token" in client.cookies
+    assert "httponly" in register.headers["set-cookie"].lower()
+
+    me = await client.get("/api/v1/auth/me")
+    assert me.status_code == 200
+
+    refresh = await client.post("/api/v1/auth/refresh")
+    assert refresh.status_code == 200
+    assert "access_token" in client.cookies
+    assert "refresh_token" in client.cookies
+
+    logout = await client.post("/api/v1/auth/logout")
+    assert logout.status_code == 200
+    assert "access_token" not in client.cookies
+    assert "refresh_token" not in client.cookies

@@ -8,7 +8,6 @@ type SubmitResult =
 
 export async function submitProfile(
   data: ProfileFormValues,
-  accessToken: string,
 ): Promise<SubmitResult> {
   const parsed = profileSchema.safeParse(data)
   if (!parsed.success) {
@@ -23,9 +22,9 @@ export async function submitProfile(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify(parsed.data),
+      credentials: "include",
     })
   } catch {
     return { success: false, error: "サーバーへの接続に失敗しました" }

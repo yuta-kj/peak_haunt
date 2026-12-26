@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { isAccessTokenValid, getApiBaseUrl, saveAccessToken } from "@/lib/auth"
+import { isAccessTokenValid, getApiBaseUrl } from "@/lib/auth"
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -13,7 +13,9 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
-    if (isAccessTokenValid()) router.replace("/profile")
+    void isAccessTokenValid().then((valid) => {
+      if (valid) router.replace("/profile")
+    })
   }, [router])
 
   const handleSubmit = async (event: FormEvent) => {
@@ -26,13 +28,13 @@ export default function RegisterPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
+        credentials: "include",
       })
       const body = await response.json()
       if (!response.ok) {
         setError(typeof body.detail === "string" ? body.detail : "登録に失敗しました")
         return
       }
-      saveAccessToken(body.access_token)
       router.push("/profile")
     } catch {
       setError("サーバーへの接続に失敗しました")

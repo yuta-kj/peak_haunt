@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react"
 import AuthGate from "@/components/AuthGate"
-import { authenticatedFetch, getAccessToken, getApiBaseUrl } from "@/lib/auth"
+import { authenticatedFetch, getApiBaseUrl } from "@/lib/auth"
 
 type Profile = { id: number; name: string }
 type History = {
@@ -32,7 +32,6 @@ function RecommendManager() {
 
   const headers = () => ({
     "Content-Type": "application/json",
-    Authorization: `Bearer ${getAccessToken()}`,
   })
 
   const loadProfiles = async () => {

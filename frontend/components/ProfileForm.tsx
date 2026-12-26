@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import React, { useState } from "react"
 import { profileSchema, ProfileFormValues } from "@/schemas/profile"
 import { submitProfile } from "@/actions/submitProfile"
 
@@ -49,13 +49,7 @@ export default function ProfileForm() {
 
     setErrors({})
     setSubmitting(true)
-    const accessToken = window.localStorage.getItem("peak_haunt_access_token")
-    if (!accessToken) {
-      setSubmitting(false)
-      setServerError("ログインが必要です")
-      return
-    }
-    const result = await submitProfile(parsed.data, accessToken)
+    const result = await submitProfile(parsed.data)
     setSubmitting(false)
 
     if (result.success) {

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { clearAccessToken, isAccessTokenValid } from "@/lib/auth"
+import { isAccessTokenValid, logout as logoutSession } from "@/lib/auth"
 import { useEffect, useState } from "react"
 
 export default function AppNavigation() {
@@ -10,7 +10,9 @@ export default function AppNavigation() {
   const [authenticated, setAuthenticated] = useState(false)
 
   useEffect(() => {
-    const update = () => setAuthenticated(isAccessTokenValid())
+    const update = () => {
+      void isAccessTokenValid().then(setAuthenticated)
+    }
     update()
     window.addEventListener("peak-haunt-auth-change", update)
     return () => window.removeEventListener("peak-haunt-auth-change", update)
@@ -20,8 +22,8 @@ export default function AppNavigation() {
     return null
   }
 
-  const logout = () => {
-    clearAccessToken()
+  const logout = async () => {
+    await logoutSession()
     router.replace("/login")
   }
 
@@ -40,6 +42,9 @@ export default function AppNavigation() {
           </Link>
           <Link href="/recommend" className="text-gray-600 hover:text-gray-900">
             推奨
+          </Link>
+          <Link href="/account" className="text-gray-600 hover:text-gray-900">
+            アカウント
           </Link>
           <button type="button" onClick={logout} className="text-gray-600 underline">
             ログアウト

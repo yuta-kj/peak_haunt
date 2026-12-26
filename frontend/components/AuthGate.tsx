@@ -2,7 +2,7 @@
 
 import { ReactNode, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { clearAccessToken, isAccessTokenValid } from "@/lib/auth"
+import { isAccessTokenValid } from "@/lib/auth"
 
 export default function AuthGate({ children }: { children: ReactNode }) {
   const router = useRouter()
@@ -10,12 +10,13 @@ export default function AuthGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const update = () => {
-      if (!isAccessTokenValid()) {
-        clearAccessToken()
-        router.replace("/login")
-        return
-      }
-      setReady(true)
+      void isAccessTokenValid().then((valid) => {
+        if (!valid) {
+          router.replace("/login")
+          return
+        }
+        setReady(true)
+      })
     }
     update()
     window.addEventListener("peak-haunt-auth-change", update)

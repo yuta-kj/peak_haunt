@@ -6,7 +6,10 @@ app = FastAPI(title="Peak Haunt API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -17,6 +20,28 @@ app.include_router(chat.router, prefix="/api/v1", tags=["chat"])
 app.include_router(files.router, prefix="/api/v1", tags=["files"])
 app.include_router(tasks.router, prefix="/api/v1", tags=["tasks"])
 app.include_router(profile.router, prefix="/api/v1", tags=["profile"])
+
+
+def custom_openapi():
+    if app.openapi_schema:
+        return app.openapi_schema
+    from fastapi.openapi.utils import get_openapi
+
+    schema = get_openapi(
+        title=app.title,
+        version="1.0.0",
+        routes=app.routes,
+    )
+    schema.setdefault("components", {}).setdefault("securitySchemes", {})["BearerAuth"] = {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+    }
+    app.openapi_schema = schema
+    return app.openapi_schema
+
+
+app.openapi = custom_openapi
 
 @app.get("/")
 def read_root():
