@@ -15,3 +15,6 @@ __pycache__/
 # IDE
 .vscode/
 .DS_Store
+
+# 個人の資料置き場
+my_dir

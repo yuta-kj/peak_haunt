@@ -1,30 +1,20 @@
-# ステージ 1: Alpine + ビルドツールで依存関係をインストール（Tailwind v4 ネイティブバインディングをコンパイル）
-FROM node:20-alpine AS builder
-
-# Tailwind v4 の Rust バインディングコンパイルに必要なツール
-RUN apk add --no-cache python3 make g++
-
+FROM node:18-alpine AS dependencies
 WORKDIR /usr/src/app
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# package-lock.json をコピーしない（npm bug #4828 回避: ロックファイルなしで解決させる）
-COPY package.json ./
-RUN npm install && \
-    OXIDE_VER=$(node -e "console.log(JSON.parse(require('fs').readFileSync('node_modules/@tailwindcss/oxide/package.json')).version)") && \
-    npm install --no-save "@tailwindcss/oxide-linux-x64-musl@${OXIDE_VER}"
-
-# ステージ 2: Alpine ベースの軽量イメージで本番実行（musl 互換バイナリを使用）
-FROM node:20-alpine AS runner
-
+FROM node:18-alpine AS builder
 WORKDIR /usr/src/app
-
-# ビルドステージからコンパイル済み node_modules をコピー
-COPY --from=builder /usr/src/app/node_modules ./node_modules
-
-# アプリケーションコードをコピー
+COPY --from=dependencies /usr/src/app/node_modules ./node_modules
 COPY . .
+RUN npm run build
 
-# ポート 3000 を公開
+FROM node:18-alpine AS runner
+WORKDIR /usr/src/app
+ENV NODE_ENV=production
+COPY --from=builder /usr/src/app/public ./public
+COPY --from=builder /usr/src/app/.next ./.next
+COPY --from=builder /usr/src/app/node_modules ./node_modules
+COPY --from=builder /usr/src/app/package.json ./package.json
 EXPOSE 3000
-
-# 開発サーバーを起動（0.0.0.0 でコンテナ外からアクセス可能にする）
-CMD ["npx", "next", "dev", "-H", "0.0.0.0"]
+CMD ["npm", "run", "start", "--", "-H", "0.0.0.0"]

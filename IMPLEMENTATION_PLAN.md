@@ -76,7 +76,7 @@
 | 7-1. セットアップガイド | Ollama + 本プロジェクトのセットアップ手順 | `docs/SETUP.md` |
 | 7-2. プロバイダ切り替えガイド | OllamaからOpenAIへ移行する手順 | `docs/PROVIDER_SWITCH.md` |
 | 7-3. 環境設定リファレンス | .env 説明、設定値一覧 | `docs/ENV_REFERENCE.md` |
-| 7-4. API ドキュメント | Swagger / OpenAPI 生成確認 | `http://localhost:8000/docs` |
+| 7-4. API ドキュメント | Swagger / OpenAPI 生成確認 | `http://localhost:8001/docs` |
 
 ### フェーズ 8: デプロイ（オプション・将来）
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import React, { useState } from "react"
 import { profileSchema, ProfileFormValues } from "@/schemas/profile"
 import { submitProfile } from "@/actions/submitProfile"
 
