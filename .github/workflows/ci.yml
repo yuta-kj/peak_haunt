@@ -17,7 +17,7 @@ jobs:
           python-version: "3.11"
       - run: pip install poetry
       - run: poetry install --with dev
-      - run: poetry run pytest -q
+      - run: poetry run python -m pytest -q
 
   frontend:
     runs-on: ubuntu-latest
