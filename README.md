@@ -40,11 +40,11 @@ docker compose up --build
 
 起動後:
 
-- Frontend: http://localhost:3000
-- Backend: http://localhost:8000
-- Health API: http://localhost:8000/api/v1/health
+- Frontend: http://localhost:3001
+- Backend: http://localhost:8001
+- Health API: http://localhost:8001/api/v1/health
 
-公開ポートは `FRONTEND_PORT`、`API_PORT`、`OLLAMA_PORT`、`POSTGRES_PORT` で変更できます。`CORS_ORIGINS`、OpenAI、埋め込み、RAG、レート制限の設定はDocker Compose経由でAPIへ渡されます。
+公開ポートは `FRONTEND_PORT`、`API_PORT`、`POSTGRES_PORT` で変更できます。`CORS_ORIGINS`、OpenAI、埋め込み、RAG、レート制限の設定はDocker Compose経由でAPIへ渡されます。
 
 ## 補足
 
@@ -76,7 +76,7 @@ Authorization: Bearer <access_token>
 登録:
 
 ```bash
-curl -c cookies.txt -X POST http://localhost:8000/api/v1/auth/register \
+curl -c cookies.txt -X POST http://localhost:8001/api/v1/auth/register \
   -H "Content-Type: application/json" \
   -d '{"email":"user@example.com","password":"secure-password"}'
 ```
@@ -84,19 +84,19 @@ curl -c cookies.txt -X POST http://localhost:8000/api/v1/auth/register \
 認証Cookieを利用したプロフィール一覧:
 
 ```bash
-curl -b cookies.txt http://localhost:8000/api/v1/profiles
+curl -b cookies.txt http://localhost:8001/api/v1/profiles
 ```
 
 リフレッシュトークンでアクセストークンを更新:
 
 ```bash
-curl -b cookies.txt -c cookies.txt -X POST http://localhost:8000/api/v1/auth/refresh
+curl -b cookies.txt -c cookies.txt -X POST http://localhost:8001/api/v1/auth/refresh
 ```
 
 ログアウト:
 
 ```bash
-curl -b cookies.txt -c cookies.txt -X POST http://localhost:8000/api/v1/auth/logout
+curl -b cookies.txt -c cookies.txt -X POST http://localhost:8001/api/v1/auth/logout
 ```
 
 ### トークン保存方式

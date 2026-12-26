@@ -148,6 +148,6 @@ docker compose up -d
 ## その他の注意事項
 
 - 環境変数: `.env.local` (フロントエンド)、`.env` (バックエンド) で管理
-- API ベースURL: バックエンド既定値は `http://localhost:8000`
-- フロントエンド ポート: 既定値 `http://localhost:3000`
+- API ベースURL: バックエンド既定値は `http://localhost:8001`
+- フロントエンド ポート: 既定値 `http://localhost:3001`
 - ドキュメント: 重要な決定事項は `IMPLEMENTATION_PLAN.md` に記録

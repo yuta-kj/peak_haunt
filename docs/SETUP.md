@@ -16,28 +16,33 @@ docker compose up --build
 ローカル公開ポートは必要に応じて変更できます。
 
 ```bash
-FRONTEND_PORT=3000
-API_PORT=8000
-OLLAMA_PORT=11434
-POSTGRES_PORT=5432
+FRONTEND_PORT=3001
+API_PORT=8001
+POSTGRES_PORT=5433
 ```
 
 複数のフロントエンドURLを許可する場合は、`CORS_ORIGINS`をカンマ区切りで指定します。
 
 ```bash
-CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001
 ```
 
 起動後:
 
-- Frontend: http://localhost:3000
-- Backend: http://localhost:8000
-- Swagger: http://localhost:8000/docs
-- Health: http://localhost:8000/api/v1/health
+- Frontend: http://localhost:3001
+- Backend: http://localhost:8001
+- Swagger: http://localhost:8001/docs
+- Health: http://localhost:8001/api/v1/health
 
 ## Ollama
 
-Compose起動時に Ollama サービスと `ollama-init` が起動し、既定モデルをダウンロードします。
+ローカルホストで起動しているOllamaへ接続します。ComposeはOllamaコンテナを起動しません。
+
+既定の接続先は次のとおりです。
+
+```bash
+OLLAMA_BASE_URL=http://host.docker.internal:11434
+```
 
 モデル変更:
 
@@ -67,7 +72,7 @@ OPENAI_BASE_URL=https://api.openai.com/v1
 
 ## ボリューム削除
 
-PostgreSQLとOllamaのデータを含むボリュームを削除する場合:
+PostgreSQLのデータを含むComposeボリュームを削除する場合:
 
 ```bash
 docker compose down -v

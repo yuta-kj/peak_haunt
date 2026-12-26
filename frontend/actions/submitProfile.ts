@@ -14,7 +14,7 @@ export async function submitProfile(
     return { success: false, error: "入力内容が正しくありません" }
   }
 
-  const baseUrl = process.env.API_BASE_URL ?? "http://localhost:8000"
+  const baseUrl = process.env.API_BASE_URL ?? "http://localhost:8001"
 
   let res: Response
   try {
