@@ -10,6 +10,7 @@ from app.schemas.training import (
     TrainingLogResponse,
     TrainingLogUpdate,
 )
+from app.config import get_embedding_provider
 
 router = APIRouter()
 
@@ -38,6 +39,15 @@ async def create_training_log(
     await ensure_profile_owned(payload.profile_id, db, current_user)
 
     log = TrainingLog(**payload.model_dump())
+    embed_text = (
+        f"{payload.exercise} {payload.sets}セット {payload.reps}回 "
+        f"{payload.weight_kg}kg {payload.memo or ''}"
+    )
+    try:
+        embedding = await get_embedding_provider().embed(embed_text)
+        log.embedding = embedding or None
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"埋め込み生成エラー: {exc}") from exc
     db.add(log)
     await db.commit()
     await db.refresh(log)
@@ -75,6 +85,15 @@ async def update_training_log(
     await ensure_profile_owned(log.profile_id, db, current_user)
     for key, value in payload.model_dump(exclude_unset=True).items():
         setattr(log, key, value)
+    embed_text = (
+        f"{log.exercise} {log.sets}セット {log.reps}回 "
+        f"{log.weight_kg}kg {log.memo or ''}"
+    )
+    try:
+        embedding = await get_embedding_provider().embed(embed_text)
+        log.embedding = embedding or None
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"埋め込み生成エラー: {exc}") from exc
     await db.commit()
     await db.refresh(log)
     return log

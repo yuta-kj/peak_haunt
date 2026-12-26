@@ -12,3 +12,5 @@ def test_migration_chain_reaches_refresh_tokens() -> None:
     assert "20261225_0002" in revision_ids
     assert "20261225_0003" in revision_ids
     assert "20261225_0004" in revision_ids
+    assert "20261226_0005" in revision_ids
+    assert "20261226_0006" in revision_ids

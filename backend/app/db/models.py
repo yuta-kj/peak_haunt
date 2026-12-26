@@ -2,6 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from pgvector.sqlalchemy import Vector
 
 from app.db.database import Base
 
@@ -43,6 +44,7 @@ class TrainingLog(Base):
     reps: Mapped[int] = mapped_column(Integer, nullable=False)
     weight_kg: Mapped[float] = mapped_column(Float, nullable=False)
     memo: Mapped[str | None] = mapped_column(Text, nullable=True)
+    embedding = mapped_column(Vector(384), nullable=True)
     logged_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

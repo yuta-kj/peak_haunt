@@ -44,6 +44,8 @@ docker compose up --build
 - Backend: http://localhost:8000
 - Health API: http://localhost:8000/api/v1/health
 
+公開ポートは `FRONTEND_PORT`、`API_PORT`、`OLLAMA_PORT`、`POSTGRES_PORT` で変更できます。`CORS_ORIGINS`、OpenAI、埋め込み、RAG、レート制限の設定はDocker Compose経由でAPIへ渡されます。
+
 ## 補足
 
 - この README の構成図は、現在のルート直下ディレクトリ構成に合わせて更新しています

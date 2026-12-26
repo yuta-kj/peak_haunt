@@ -5,11 +5,13 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import get_llm_provider
+from app.config import get_llm_provider, LLM_PROVIDER
 from app.db.database import get_db
 from app.api.routes.auth import get_current_user
 from app.db.models import ProfileOwnership, RecommendationHistory, TrainingLog, User
 from app.providers.base import LLMProvider
+from app.config import get_embedding_provider
+import os
 
 router = APIRouter()
 
@@ -66,10 +68,41 @@ async def recommend(
         for log in logs
     )
 
+    similar_text = ""
+    try:
+        embedding = await get_embedding_provider().embed(
+            " ".join(
+                f"{log.exercise} {log.sets}セット {log.reps}回 {log.weight_kg}kg"
+                for log in logs
+            )
+        )
+        if embedding:
+            threshold = float(os.getenv("RAG_DISTANCE_THRESHOLD", "0.5"))
+            limit = int(os.getenv("RAG_SEARCH_LIMIT", "5"))
+            similar_result = await db.execute(
+                select(TrainingLog)
+                .where(
+                    TrainingLog.profile_id == payload.profile_id,
+                    TrainingLog.embedding.is_not(None),
+                    TrainingLog.embedding.cosine_distance(embedding) <= threshold,
+                )
+                .order_by(TrainingLog.embedding.cosine_distance(embedding))
+                .limit(limit)
+            )
+            similar_logs = list(similar_result.scalars().all())
+            if similar_logs:
+                similar_text = "\n類似する過去記録:\n" + "\n".join(
+                    f"- {log.exercise}: {log.sets}セット×{log.reps}回 {log.weight_kg}kg"
+                    for log in similar_logs
+                )
+    except Exception:
+        similar_text = ""
+
     prompt = (
         "あなたは経験豊富な筋トレコーチです。\n"
         "以下は直近のトレーニング記録です：\n"
         f"{log_text}\n\n"
+        f"{similar_text}\n\n"
         "この記録をもとに、次回のトレーニングに向けた具体的なアドバイスを日本語で200字以内で提案してください。"
     )
 
@@ -83,7 +116,7 @@ async def recommend(
         profile_id=payload.profile_id,
         prompt=prompt,
         recommendation=recommendation,
-        provider="ollama",
+        provider=LLM_PROVIDER,
         model=getattr(provider, "model", "unknown"),
     )
     db.add(history)
