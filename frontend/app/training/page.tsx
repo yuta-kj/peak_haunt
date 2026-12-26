@@ -188,61 +188,68 @@ function TrainingManager() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <div className="grid gap-8 md:grid-cols-[1fr_2fr]">
+    <main className="page-shell">
+      <header className="mb-12 max-w-3xl fade-in">
+        <p className="eyebrow">Training log</p>
+        <h1 className="display-title">LOG EVERY REP</h1>
+        <p className="body-copy mt-6">日々の記録を蓄積し、次回トレーニングの判断材料へ変えます。</p>
+      </header>
+      <div className="grid gap-8 lg:grid-cols-[22rem_1fr] lg:items-start">
         <div className="space-y-6">
-          <form onSubmit={handleSubmit} className="h-fit rounded-xl bg-white p-6 shadow-md">
-            <h1 className="mb-5 text-xl font-bold">{editing ? "記録を編集" : "記録を登録"}</h1>
-            {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          <form onSubmit={handleSubmit} className="panel h-fit">
+            <div className="panel-label">Training entry</div>
+            <h2 className="mb-6 text-xl font-semibold">{editing ? "記録を編集" : "記録を登録"}</h2>
+            {error && <p className="notice-error mb-5">{error}</p>}
             <div className="space-y-4">
-            <label className="block text-sm">
+            <label className="field-label">
               プロフィール
-              <select disabled={Boolean(editing)} value={profileId} onChange={(event) => setProfileId(event.target.value)} className="mt-1 w-full rounded border px-3 py-2">
+              <select disabled={Boolean(editing)} value={profileId} onChange={(event) => setProfileId(event.target.value)} className="field-select normal-case tracking-normal disabled:opacity-50">
                 {profiles.map((profile) => (
                   <option key={profile.id} value={profile.id}>{profile.name}</option>
                 ))}
               </select>
             </label>
-            <label className="block text-sm">
+            <label className="field-label">
               種目
-              <input required value={exercise} onChange={(event) => setExercise(event.target.value)} className="mt-1 w-full rounded border px-3 py-2" />
+              <input required value={exercise} onChange={(event) => setExercise(event.target.value)} className="field-input normal-case tracking-normal" />
             </label>
             <div className="grid grid-cols-2 gap-3">
-              <label className="block text-sm">
+              <label className="field-label">
                 セット
-                <input required type="number" min="1" value={sets} onChange={(event) => setSets(event.target.value)} className="mt-1 w-full rounded border px-3 py-2" />
+                <input required type="number" min="1" value={sets} onChange={(event) => setSets(event.target.value)} className="field-input normal-case tracking-normal" />
               </label>
-              <label className="block text-sm">
+              <label className="field-label">
                 レップ
-                <input required type="number" min="1" value={reps} onChange={(event) => setReps(event.target.value)} className="mt-1 w-full rounded border px-3 py-2" />
+                <input required type="number" min="1" value={reps} onChange={(event) => setReps(event.target.value)} className="field-input normal-case tracking-normal" />
               </label>
             </div>
-            <label className="block text-sm">
+            <label className="field-label">
               重量 (kg)
-              <input required type="number" min="0" step="0.1" value={weight} onChange={(event) => setWeight(event.target.value)} className="mt-1 w-full rounded border px-3 py-2" />
+              <input required type="number" min="0" step="0.1" value={weight} onChange={(event) => setWeight(event.target.value)} className="field-input normal-case tracking-normal" />
             </label>
-            <label className="block text-sm">
+            <label className="field-label">
               メモ
-              <textarea value={memo} onChange={(event) => setMemo(event.target.value)} className="mt-1 w-full rounded border px-3 py-2" />
+              <textarea value={memo} onChange={(event) => setMemo(event.target.value)} className="field-input min-h-24 resize-y normal-case tracking-normal" />
             </label>
-            <button type="submit" className="w-full rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+            <button type="submit" className="button-primary w-full">
               {editing ? "更新する" : "記録する"}
             </button>
             {editing && (
-              <button type="button" onClick={resetForm} className="w-full text-sm text-gray-600 underline">キャンセル</button>
+              <button type="button" onClick={resetForm} className="button-text w-full">キャンセル</button>
             )}
             </div>
           </form>
 
-          <form onSubmit={handleImport} className="rounded-xl bg-white p-6 shadow-md">
-            <h2 className="text-lg font-bold">CSVから取り込む</h2>
-            <p className="mt-2 text-sm text-gray-600">
+          <form onSubmit={handleImport} className="panel">
+            <div className="panel-label">Bulk import</div>
+            <h2 className="text-xl font-semibold">CSVから取り込む</h2>
+            <p className="body-copy mt-4">
               選択中のプロフィールへ記録を一括登録します。1行でも不正がある場合は、すべて取り込みません。
             </p>
-            <p className="mt-3 break-all rounded bg-gray-50 p-3 font-mono text-xs text-gray-700">
+            <p className="mt-5 break-all border border-white/10 bg-white/5 p-4 font-mono text-xs text-neutral-400">
               exercise,sets,reps,weight_kg,memo
             </p>
-            <label className="mt-4 block text-sm">
+            <label className="field-label mt-6">
               CSVファイル
               <input
                 key={csvInputVersion}
@@ -250,17 +257,17 @@ function TrainingManager() {
                 type="file"
                 accept=".csv,text/csv"
                 onChange={(event) => setCsvFile(event.target.files?.[0] ?? null)}
-                className="mt-1 block w-full text-sm"
+                className="mt-3 block w-full border border-dashed border-white/25 bg-black/50 px-4 py-10 text-sm text-neutral-400 file:mr-4 file:border-0 file:bg-white file:px-4 file:py-2 file:text-xs file:font-semibold file:uppercase file:tracking-[0.1em] file:text-black hover:border-white/50"
               />
             </label>
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-3 text-xs leading-5 text-neutral-500">
               UTF-8、2MB以下、1000件以内。記録日時は取り込み日時になります。
             </p>
-            {csvMessage && <p className="mt-3 rounded bg-green-50 p-3 text-sm text-green-700">{csvMessage}</p>}
+            {csvMessage && <p className="notice-success mt-4">{csvMessage}</p>}
             <button
               type="submit"
               disabled={importing || !csvFile || !profileId}
-              className="mt-4 w-full rounded bg-green-600 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="button-outline mt-5 w-full"
             >
               {importing ? "取り込み中..." : "CSVを取り込む"}
             </button>
@@ -268,24 +275,32 @@ function TrainingManager() {
         </div>
 
         <section>
-          <h1 className="mb-4 text-xl font-bold">トレーニング記録</h1>
+          <div className="mb-5 flex items-end justify-between border-b border-white/15 pb-5">
+            <h2 className="section-title">トレーニング記録</h2>
+            <span className="text-xs uppercase tracking-[0.2em] text-neutral-500">{logs.length} entries</span>
+          </div>
           {loading ? (
-            <p className="text-sm text-gray-500">読み込み中...</p>
+            <p className="text-sm uppercase tracking-[0.16em] text-neutral-500">読み込み中...</p>
           ) : logs.length === 0 ? (
-            <p className="rounded-lg border border-dashed p-6 text-center text-sm text-gray-500">記録がありません。</p>
+            <p className="empty-state">記録がありません。</p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {logs.map((log) => (
-                <article key={log.id} className="rounded-xl border bg-white p-4 shadow-sm">
-                  <div className="flex justify-between">
+                <article key={log.id} className="data-card">
+                  <div className="flex flex-col justify-between gap-6 sm:flex-row">
                     <div>
-                      <h2 className="font-semibold">{log.exercise}</h2>
-                      <p className="text-sm text-gray-600">{log.sets}セット × {log.reps}回 / {log.weight_kg}kg</p>
-                      {log.memo && <p className="mt-1 text-sm text-gray-500">{log.memo}</p>}
+                      <p className="mb-3 text-[10px] uppercase tracking-[0.2em] text-neutral-500">Training entry #{String(log.id).padStart(3, "0")}</p>
+                      <h3 className="text-2xl font-semibold tracking-[-0.03em]">{log.exercise}</h3>
+                      <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+                        <p><span className="text-2xl text-lime-200">{log.sets}</span><span className="ml-2 text-xs uppercase tracking-[0.14em] text-neutral-500">sets</span></p>
+                        <p><span className="text-2xl text-lime-200">{log.reps}</span><span className="ml-2 text-xs uppercase tracking-[0.14em] text-neutral-500">reps</span></p>
+                        <p><span className="text-2xl text-lime-200">{log.weight_kg}</span><span className="ml-2 text-xs uppercase tracking-[0.14em] text-neutral-500">kg</span></p>
+                      </div>
+                      {log.memo && <p className="mt-5 text-sm leading-6 text-neutral-400">{log.memo}</p>}
                     </div>
-                    <div className="flex gap-3 text-sm">
-                      <button type="button" onClick={() => editLog(log)} className="text-blue-600 underline">編集</button>
-                      <button type="button" onClick={() => deleteLog(log)} className="text-red-600 underline">削除</button>
+                    <div className="flex shrink-0 items-start gap-5">
+                      <button type="button" onClick={() => editLog(log)} className="button-text">編集</button>
+                      <button type="button" onClick={() => deleteLog(log)} className="button-text text-red-300 hover:text-red-200">削除</button>
                     </div>
                   </div>
                 </article>

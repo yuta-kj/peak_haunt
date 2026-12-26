@@ -58,28 +58,42 @@ function AccountManager() {
   }
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-8">
-      <div className="rounded-xl bg-white p-6 shadow-md">
-        <h1 className="mb-5 text-xl font-bold">アカウント設定</h1>
-        {message && <p className="mb-4 rounded bg-green-50 p-3 text-sm text-green-700">{message}</p>}
-        {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+    <main className="page-shell">
+      <header className="mb-12 fade-in">
+        <p className="eyebrow">Account control</p>
+        <h1 className="display-title">SECURE ACCESS</h1>
+        <p className="body-copy mt-6 max-w-2xl">パスワードとアカウントデータを管理します。</p>
+      </header>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,36rem)_1fr] lg:items-start">
+      <section className="panel">
+        <div className="panel-label">Password</div>
+        <h2 className="mb-6 text-xl font-semibold">アカウント設定</h2>
+        {message && <p className="notice-success mb-4">{message}</p>}
+        {error && <p className="notice-error mb-4">{error}</p>}
         <form onSubmit={changePassword} className="space-y-4">
-          <label className="block text-sm">
+          <label className="field-label">
             現在のパスワード
-            <input required type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="mt-1 w-full rounded border px-3 py-2" />
+            <input required type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="field-input normal-case tracking-normal" />
           </label>
-          <label className="block text-sm">
+          <label className="field-label">
             新しいパスワード（8文字以上）
-            <input required minLength={8} type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="mt-1 w-full rounded border px-3 py-2" />
+            <input required minLength={8} type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="field-input normal-case tracking-normal" />
           </label>
-          <button type="submit" className="w-full rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+          <button type="submit" className="button-primary w-full">
             パスワードを変更
           </button>
         </form>
-        <hr className="my-6" />
-        <button type="button" onClick={deleteAccount} className="w-full rounded border border-red-300 px-4 py-2 text-sm font-semibold text-red-700">
+      </section>
+      <section className="border border-red-400/30 bg-red-400/5 p-6 sm:p-8">
+        <div className="panel-label before:bg-red-300">Danger zone</div>
+        <h2 className="text-xl font-semibold">アカウントを削除</h2>
+        <p className="body-copy mt-4">
+          削除後はプロフィール、トレーニング履歴、推薦履歴を復元できません。
+        </p>
+        <button type="button" onClick={deleteAccount} className="mt-8 inline-flex min-h-12 w-full items-center justify-center border border-red-300/60 px-6 text-sm font-semibold uppercase tracking-[0.14em] text-red-200 transition hover:bg-red-300 hover:text-black">
           アカウントを削除
         </button>
+      </section>
       </div>
     </main>
   )

@@ -128,43 +128,49 @@ function ProfileManager() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <div className="grid gap-8 md:grid-cols-[1fr_2fr]">
-        <form onSubmit={handleSubmit} className="rounded-xl bg-white p-6 shadow-md">
-          <h1 className="mb-5 text-xl font-bold">
+    <main className="page-shell">
+      <header className="mb-12 max-w-3xl fade-in">
+        <p className="eyebrow">Profile control</p>
+        <h1 className="display-title">YOUR BASELINE</h1>
+        <p className="body-copy mt-6">身体データを管理し、トレーニングと推奨の基準を整えます。</p>
+      </header>
+      <div className="grid gap-8 lg:grid-cols-[22rem_1fr] lg:items-start">
+        <form onSubmit={handleSubmit} className="panel">
+          <div className="panel-label">Profile data</div>
+          <h2 className="mb-6 text-xl font-semibold">
             {editing ? "プロフィールを編集" : "プロフィールを登録"}
-          </h1>
-          {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          </h2>
+          {error && <p className="notice-error mb-5">{error}</p>}
           <div className="space-y-4">
-            <label className="block text-sm">
+            <label className="field-label">
               氏名
-              <input required value={name} onChange={(event) => setName(event.target.value)} className="mt-1 w-full rounded border px-3 py-2" />
+              <input required value={name} onChange={(event) => setName(event.target.value)} className="field-input normal-case tracking-normal" />
             </label>
-            <label className="block text-sm">
+            <label className="field-label">
               性別
-              <select value={gender} onChange={(event) => setGender(event.target.value as Profile["gender"])} className="mt-1 w-full rounded border px-3 py-2">
+              <select value={gender} onChange={(event) => setGender(event.target.value as Profile["gender"])} className="field-select normal-case tracking-normal">
                 <option value="male">男性</option>
                 <option value="female">女性</option>
                 <option value="other">その他</option>
               </select>
             </label>
-            <label className="block text-sm">
+            <label className="field-label">
               年齢
-              <input required type="number" min="0" max="150" value={age} onChange={(event) => setAge(event.target.value)} className="mt-1 w-full rounded border px-3 py-2" />
+              <input required type="number" min="0" max="150" value={age} onChange={(event) => setAge(event.target.value)} className="field-input normal-case tracking-normal" />
             </label>
-            <label className="block text-sm">
+            <label className="field-label">
               身長 (cm)
-              <input required type="number" min="0" max="300" value={height} onChange={(event) => setHeight(event.target.value)} className="mt-1 w-full rounded border px-3 py-2" />
+              <input required type="number" min="0" max="300" value={height} onChange={(event) => setHeight(event.target.value)} className="field-input normal-case tracking-normal" />
             </label>
-            <label className="block text-sm">
+            <label className="field-label">
               体重 (kg)
-              <input required type="number" min="0" max="500" value={weight} onChange={(event) => setWeight(event.target.value)} className="mt-1 w-full rounded border px-3 py-2" />
+              <input required type="number" min="0" max="500" value={weight} onChange={(event) => setWeight(event.target.value)} className="field-input normal-case tracking-normal" />
             </label>
-            <button type="submit" className="w-full rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+            <button type="submit" className="button-primary w-full">
               {editing ? "更新する" : "登録する"}
             </button>
             {editing && (
-              <button type="button" onClick={resetForm} className="w-full text-sm text-gray-600 underline">
+              <button type="button" onClick={resetForm} className="button-text w-full">
                 キャンセル
               </button>
             )}
@@ -172,25 +178,33 @@ function ProfileManager() {
         </form>
 
         <section>
-          <h2 className="mb-4 text-xl font-bold">プロフィール一覧</h2>
+          <div className="mb-5 flex items-end justify-between border-b border-white/15 pb-5">
+            <h2 className="section-title">プロフィール一覧</h2>
+            <span className="text-xs uppercase tracking-[0.2em] text-neutral-500">{profiles.length} profiles</span>
+          </div>
           {loading ? (
-            <p className="text-sm text-gray-500">読み込み中...</p>
+            <p className="text-sm uppercase tracking-[0.16em] text-neutral-500">読み込み中...</p>
           ) : profiles.length === 0 ? (
-            <p className="rounded-lg border border-dashed p-6 text-center text-sm text-gray-500">プロフィールがありません。</p>
+            <p className="empty-state">プロフィールがありません。</p>
           ) : (
-            <div className="space-y-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               {profiles.map((profile) => (
-                <article key={profile.id} className="rounded-xl border bg-white p-4 shadow-sm">
-                  <div className="flex items-start justify-between">
+                <article key={profile.id} className="data-card min-h-56">
+                  <div className="flex h-full flex-col justify-between">
                     <div>
-                      <h3 className="font-semibold">{profile.name}</h3>
-                      <p className="mt-1 text-sm text-gray-600">
-                        {GENDER_LABELS[profile.gender]} / {profile.age}歳 / {profile.height}cm / {profile.weight}kg
+                      <p className="mb-5 text-[10px] uppercase tracking-[0.22em] text-neutral-500">
+                        {GENDER_LABELS[profile.gender]}
                       </p>
+                      <h3 className="text-2xl font-semibold tracking-[-0.03em]">{profile.name}</h3>
+                      <div className="mt-8 grid grid-cols-3 gap-3">
+                        <div><span className="text-xl">{profile.age}</span><span className="mt-1 block text-[10px] uppercase tracking-[0.18em] text-neutral-500">Age</span></div>
+                        <div><span className="text-xl">{profile.height}</span><span className="mt-1 block text-[10px] uppercase tracking-[0.18em] text-neutral-500">CM</span></div>
+                        <div><span className="text-xl">{profile.weight}</span><span className="mt-1 block text-[10px] uppercase tracking-[0.18em] text-neutral-500">KG</span></div>
+                      </div>
                     </div>
-                    <div className="flex gap-3 text-sm">
-                      <button type="button" onClick={() => editProfile(profile)} className="text-blue-600 underline">編集</button>
-                      <button type="button" onClick={() => deleteProfile(profile)} className="text-red-600 underline">削除</button>
+                    <div className="mt-8 flex gap-5 border-t border-white/10 pt-4">
+                      <button type="button" onClick={() => editProfile(profile)} className="button-text">編集</button>
+                      <button type="button" onClick={() => deleteProfile(profile)} className="button-text text-red-300 hover:text-red-200">削除</button>
                     </div>
                   </div>
                 </article>

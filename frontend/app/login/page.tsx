@@ -94,17 +94,30 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-md p-8">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">ログイン</h1>
-        <form onSubmit={handleSubmit} className="space-y-5">
+    <main className="hero-grid relative grid min-h-screen items-center overflow-hidden px-5 py-24 sm:px-8 lg:px-12">
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.94)_0%,rgba(0,0,0,0.68)_55%,rgba(0,0,0,0.18)_100%)]" />
+      <div className="relative mx-auto grid w-full max-w-7xl gap-16 lg:grid-cols-[1fr_28rem] lg:items-center">
+        <div className="fade-in hidden lg:block">
+          <p className="eyebrow">Return to your training</p>
+          <h1 className="display-title max-w-3xl">
+            CONTINUE THE
+            <span className="block text-lime-300">MISSION</span>
+          </h1>
+          <p className="body-copy mt-8 max-w-lg">
+            記録と次の推奨へ戻り、積み上げたトレーニングを継続します。
+          </p>
+        </div>
+        <section className="panel fade-in w-full">
+          <div className="panel-label">Access account</div>
+          <h1 className="mb-8 text-3xl font-semibold uppercase tracking-[-0.03em] lg:text-2xl">ログイン</h1>
+          <form onSubmit={handleSubmit} className="space-y-5">
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="notice-error">
               {error}
             </div>
           )}
           <div>
-            <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="email" className="field-label">
               メールアドレス
             </label>
             <input
@@ -113,11 +126,11 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="field-input"
             />
           </div>
           <div>
-            <label htmlFor="password" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="password" className="field-label">
               パスワード
             </label>
             <input
@@ -126,30 +139,30 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="field-input"
             />
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="button-primary w-full"
           >
             {submitting ? "ログイン中..." : "ログイン"}
           </button>
         </form>
         {resetMode ? (
-          <div className="mt-5 space-y-3 border-t pt-5">
-            <button type="button" onClick={requestReset} className="text-sm text-blue-600 underline">
+          <div className="mt-6 space-y-4 border-t border-white/15 pt-6">
+            <button type="button" onClick={requestReset} className="button-text">
               リセットトークンを取得
             </button>
-            {resetMessage && <p className="text-sm text-green-700">{resetMessage}</p>}
+            {resetMessage && <p className="notice-success">{resetMessage}</p>}
             <form onSubmit={confirmReset} className="space-y-3">
               <input
                 required
                 value={resetToken}
                 onChange={(event) => setResetToken(event.target.value)}
                 placeholder="リセットトークン"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="field-input"
               />
               <input
                 required
@@ -158,24 +171,25 @@ export default function LoginPage() {
                 value={resetPassword}
                 onChange={(event) => setResetPassword(event.target.value)}
                 placeholder="新しいパスワード"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="field-input"
               />
-              <button type="submit" className="w-full rounded-md bg-gray-800 px-4 py-2 text-sm font-semibold text-white">
+              <button type="submit" className="button-outline w-full">
                 パスワードをリセット
               </button>
             </form>
           </div>
         ) : (
-          <button type="button" onClick={() => setResetMode(true)} className="mt-5 text-sm text-gray-600 underline">
+          <button type="button" onClick={() => setResetMode(true)} className="button-text mt-6">
             パスワードを忘れた場合
           </button>
         )}
-        <p className="mt-5 text-center text-sm text-gray-600">
+        <p className="mt-7 text-center text-sm text-neutral-400">
           アカウントをお持ちでない方は{" "}
-          <Link href="/register" className="text-blue-600 underline">
+          <Link href="/register" className="text-white underline underline-offset-4 hover:text-lime-300">
             新規登録
           </Link>
         </p>
+        </section>
       </div>
     </main>
   )

@@ -44,17 +44,30 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-md p-8">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">新規登録</h1>
-        <form onSubmit={handleSubmit} className="space-y-5">
+    <main className="hero-grid relative grid min-h-screen items-center overflow-hidden px-5 py-24 sm:px-8 lg:px-12">
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,0.94)_0%,rgba(0,0,0,0.68)_55%,rgba(0,0,0,0.18)_100%)]" />
+      <div className="relative mx-auto grid w-full max-w-7xl gap-16 lg:grid-cols-[1fr_28rem] lg:items-center">
+        <div className="fade-in hidden lg:block">
+          <p className="eyebrow">Create your profile</p>
+          <h2 className="display-title max-w-3xl">
+            START THE
+            <span className="block text-lime-300">NEXT ASCENT</span>
+          </h2>
+          <p className="body-copy mt-8 max-w-lg">
+            トレーニングの記録から、継続に必要な次の提案まで。一つのアカウントで管理します。
+          </p>
+        </div>
+        <section className="panel fade-in w-full">
+          <div className="panel-label">New account</div>
+          <h1 className="mb-8 text-3xl font-semibold uppercase tracking-[-0.03em] lg:text-2xl">新規登録</h1>
+          <form onSubmit={handleSubmit} className="space-y-5">
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="notice-error">
               {error}
             </div>
           )}
           <div>
-            <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="email" className="field-label">
               メールアドレス
             </label>
             <input
@@ -63,11 +76,11 @@ export default function RegisterPage() {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="field-input"
             />
           </div>
           <div>
-            <label htmlFor="password" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="password" className="field-label">
               パスワード（8文字以上）
             </label>
             <input
@@ -77,23 +90,24 @@ export default function RegisterPage() {
               minLength={8}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="field-input"
             />
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="button-primary w-full"
           >
             {submitting ? "登録中..." : "登録する"}
           </button>
         </form>
-        <p className="mt-5 text-center text-sm text-gray-600">
+        <p className="mt-7 text-center text-sm text-neutral-400">
           アカウントをお持ちの方は{" "}
-          <Link href="/login" className="text-blue-600 underline">
+          <Link href="/login" className="text-white underline underline-offset-4 hover:text-lime-300">
             ログイン
           </Link>
         </p>
+        </section>
       </div>
     </main>
   )

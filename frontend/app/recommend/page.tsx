@@ -86,42 +86,61 @@ function RecommendManager() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <div className="grid gap-8 md:grid-cols-2">
+    <main className="page-shell">
+      <header className="mb-12 max-w-3xl fade-in">
+        <p className="eyebrow">Training intelligence</p>
+        <h1 className="display-title">NEXT MISSION</h1>
+        <p className="body-copy mt-6">記録と身体データから、次回のトレーニングを生成します。</p>
+      </header>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start">
         <section>
-          <form onSubmit={generate} className="rounded-xl bg-white p-6 shadow-md">
-            <h1 className="mb-5 text-xl font-bold">次回トレーニングの推奨</h1>
-            {error && <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-            <label className="block text-sm">
+          <form onSubmit={generate} className="panel">
+            <div className="panel-label">Generate recommendation</div>
+            <h2 className="mb-6 text-xl font-semibold">次回トレーニングの推奨</h2>
+            {error && <p className="notice-error mb-5">{error}</p>}
+            <label className="field-label">
               プロフィール
-              <select value={profileId} onChange={(event) => setProfileId(event.target.value)} className="mt-1 w-full rounded border px-3 py-2">
+              <select value={profileId} onChange={(event) => setProfileId(event.target.value)} className="field-select normal-case tracking-normal">
                 {profiles.map((profile) => (
                   <option key={profile.id} value={profile.id}>{profile.name}</option>
                 ))}
               </select>
             </label>
-            <button disabled={loading || !profileId} type="submit" className="mt-4 w-full rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            <button disabled={loading || !profileId} type="submit" className="button-primary mt-5 w-full">
               {loading ? "生成中..." : "推奨を生成"}
             </button>
+            {loading && (
+              <div className="mt-5 flex items-center gap-3 text-xs uppercase tracking-[0.16em] text-lime-200">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-lime-300" />
+                Analysis in progress
+              </div>
+            )}
           </form>
           {recommendation && (
-            <article className="mt-6 rounded-xl border border-green-200 bg-green-50 p-6">
-              <h2 className="mb-2 font-bold text-green-800">最新の推奨</h2>
-              <p className="text-sm text-green-900">{recommendation}</p>
+            <article className="mt-6 border border-lime-300/30 bg-lime-300/5 p-6 sm:p-8">
+              <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-lime-200">Latest output</p>
+              <h2 className="mb-4 text-lg font-semibold">最新の推奨</h2>
+              <p className="whitespace-pre-wrap text-sm leading-7 text-neutral-200">{recommendation}</p>
             </article>
           )}
         </section>
 
         <section>
-          <h2 className="mb-4 text-xl font-bold">推奨履歴</h2>
+          <div className="mb-5 flex items-end justify-between border-b border-white/15 pb-5">
+            <h2 className="section-title">推奨履歴</h2>
+            <span className="text-xs uppercase tracking-[0.2em] text-neutral-500">{history.length} entries</span>
+          </div>
           {history.length === 0 ? (
-            <p className="rounded-lg border border-dashed p-6 text-center text-sm text-gray-500">履歴がありません。</p>
+            <p className="empty-state">履歴がありません。</p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {history.map((item) => (
-                <article key={item.id} className="rounded-xl border bg-white p-4 shadow-sm">
-                  <p className="text-xs text-gray-500">{item.provider} / {item.model}</p>
-                  <p className="mt-2 text-sm text-gray-800">{item.recommendation}</p>
+                <article key={item.id} className="data-card">
+                  <div className="mb-4 flex items-center justify-between gap-4 border-b border-white/10 pb-3">
+                    <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-500">{item.provider} / {item.model}</p>
+                    <span className="h-1.5 w-1.5 shrink-0 bg-lime-300" />
+                  </div>
+                  <p className="whitespace-pre-wrap text-sm leading-7 text-neutral-200">{item.recommendation}</p>
                 </article>
               ))}
             </div>
